@@ -1,0 +1,10 @@
+# Konfigurasi khusus kontrol negatif. Jangan dipakai untuk scan repositori utama.
+timeout: 10m
+exit-code: 1
+severity:
+  - CRITICAL
+vulnerability:
+  ignore-unfixed: true
+scan:
+  scanners:
+    - vuln

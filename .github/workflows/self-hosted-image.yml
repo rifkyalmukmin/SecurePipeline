@@ -1,0 +1,35 @@
+# Image ARM untuk klaster Raspberry Pi.
+# Jangan menambahkan pemicu pull_request. Workflow pull request dari fork
+# yang berjalan di runner self-hosted mengeksekusi kode orang lain di mesin Anda.
+name: Self-hosted ARM image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arm-image:
+    name: Build and scan on ARM
+    if: vars.ENABLE_SELF_HOSTED == 'true'
+    runs-on: [self-hosted, linux, ARM64]
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned tools
+        run: scripts/install-tools.sh conftest syft grype trivy
+
+      - name: Add tools to PATH
+        run: echo "${GITHUB_WORKSPACE}/.tools" >> "${GITHUB_PATH}"
+
+      - name: Build and scan
+        run: |
+          docker build -t secure-pipeline-demo:arm app
+          mkdir -p reports
+          docker save secure-pipeline-demo:arm -o reports/image.tar
+          scripts/scan-image.sh reports/image.tar

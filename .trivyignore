@@ -1,0 +1,4 @@
+# Trivy memakai berkas ini bila ada. Gate CVE tidak membaca berkas ini.
+# Satu-satunya penekanan temuan yang diaudit adalah policy/data/exceptions.yaml.
+# Contoh yang tidak aktif:
+# CVE-2024-0001 exp:2026-12-31

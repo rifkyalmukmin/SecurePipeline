@@ -1,0 +1,16 @@
+timeout: 10m
+exit-code: 1
+severity:
+  - HIGH
+  - CRITICAL
+vulnerability:
+  ignore-unfixed: false
+scan:
+  scanners:
+    - vuln
+    - secret
+  skip-dirs:
+    - fixtures
+    - .tools
+    - reports
+    - .git

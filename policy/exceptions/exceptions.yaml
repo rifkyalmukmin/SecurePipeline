@@ -1,0 +1,9 @@
+# Pengecualian CVE yang diaudit.
+# Gate membaca data.exceptions.ignore saat Conftest dipanggil dengan `--data policy`.
+# Setiap entri wajib punya id, expires (maksimal 90 hari), reason (minimal 20 karakter), dan owner.
+#
+# - id: CVE-2024-0001
+#   expires: "2026-12-20T00:00:00Z"
+#   reason: "Tidak terjangkau dari proses aplikasi; base image dijadwalkan diganti sprint ini."
+#   owner: platform
+ignore: []

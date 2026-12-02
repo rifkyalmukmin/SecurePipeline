@@ -1,0 +1,13 @@
+timeout: 10m
+exit-code: 1
+severity:
+  - HIGH
+  - CRITICAL
+scan:
+  scanners:
+    - misconfig
+  skip-dirs:
+    - fixtures
+    - .tools
+    - reports
+    - .git

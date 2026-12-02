@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insecure-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: insecure-demo
+  template:
+    metadata:
+      labels:
+        app: insecure-demo
+    spec:
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: app
+          image: secure-pipeline-demo:latest
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
+            runAsUser: 0
+            capabilities:
+              add: ["SYS_ADMIN"]
+          volumeMounts:
+            - name: docker
+              mountPath: /var/run/docker.sock
+      volumes:
+        - name: docker
+          hostPath:
+            path: /var/run/docker.sock

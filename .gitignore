@@ -1,0 +1,6 @@
+.tools/
+reports/
+.DS_Store
+*.tar
+__pycache__/
+*.pyc

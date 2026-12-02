@@ -1,0 +1,201 @@
+name: Secure Pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: secure-pipeline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  static:
+    name: Policy, secrets, and negative control
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache Trivy database
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ runner.os }}-${{ runner.arch }}-0.76.2
+
+      - name: Install pinned tools
+        run: scripts/install-tools.sh conftest syft trivy
+
+      - name: Add tools to PATH
+        run: echo "${GITHUB_WORKSPACE}/.tools" >> "${GITHUB_PATH}"
+
+      - name: Scan repository and prove the gate still blocks the fixture
+        run: scripts/scan-repo.sh
+
+      - name: Upload static reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-reports-static
+          path: |
+            reports/*.json
+            reports/*.spdx.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  image:
+    name: Build, SBOM, and CVE gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      image: ${{ steps.meta.outputs.name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Cache vulnerability databases
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cache/trivy
+            ~/.cache/grype
+          key: vuln-db-${{ runner.os }}-${{ runner.arch }}-trivy0.76.2-grype0.122.1
+
+      - name: Install pinned tools
+        run: scripts/install-tools.sh conftest syft grype trivy
+
+      - name: Add tools to PATH
+        run: echo "${GITHUB_WORKSPACE}/.tools" >> "${GITHUB_PATH}"
+
+      - name: Image name
+        id: meta
+        run: |
+          mkdir -p reports
+          owner="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          echo "name=ghcr.io/${owner}/secure-pipeline-demo" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the exact tarball that can be published
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: app
+          tags: ${{ steps.meta.outputs.name }}:${{ github.sha }}
+          outputs: type=docker,dest=reports/image.tar
+          provenance: false
+          sbom: false
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Scan tarball, write SBOM, apply CVE policy
+        run: scripts/scan-image.sh reports/image.tar
+
+      - name: Upload scan reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-reports-image
+          path: |
+            reports/*.json
+            reports/*.spdx.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload scanned image tarball
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scanned-image
+          path: reports/image.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Sign and promote
+    needs: [static, image]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download SBOM
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: security-reports-image
+          path: reports
+
+      - name: Download scanned image
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: scanned-image
+          path: reports
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.5
+
+      - name: Push, sign, and attest the SBOM
+        id: push
+        env:
+          IMAGE: ${{ needs.image.outputs.image }}
+        run: scripts/publish-image.sh reports/image.tar
+
+      - name: Open GitOps promotion pull request
+        env:
+          IMAGE: ${{ needs.image.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+          SOURCE_SHA: ${{ github.sha }}
+          GITOPS_REPO: ${{ vars.GITOPS_REPO }}
+          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: scripts/promote-gitops.sh
+
+  notify:
+    name: Notify on failure
+    needs: [static, image, publish]
+    if: always() && (needs.static.result == 'failure' || needs.image.result == 'failure' || needs.publish.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [[ -z "${SLACK_WEBHOOK_URL}" ]]; then
+            echo "SLACK_WEBHOOK_URL tidak diset. Notifikasi dilewati."
+            exit 0
+          fi
+          payload="$(python3 - << 'PY'
+          import json
+          import os
+          url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          print(json.dumps({"text": f"SecurePipeline gagal: {url}"}))
+          PY
+          )"
+          curl -fsS -X POST -H 'Content-Type: application/json' --data "${payload}" "${SLACK_WEBHOOK_URL}"

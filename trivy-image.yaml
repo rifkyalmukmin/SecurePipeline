@@ -1,0 +1,11 @@
+# Laporan mentah. Keputusan lulus/gagal ada di Conftest, bukan di exit code Trivy.
+timeout: 15m
+exit-code: 0
+severity:
+  - HIGH
+  - CRITICAL
+vulnerability:
+  ignore-unfixed: false
+scan:
+  scanners:
+    - vuln

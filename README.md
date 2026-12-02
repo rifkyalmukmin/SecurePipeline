@@ -131,7 +131,7 @@ Kontrak dan latihan demo ada di [docs/05-demo-dan-gitops.md](docs/05-demo-dan-gi
 | `policy/kubernetes/` | Aturan manifest dan unit test-nya |
 | `policy/trivy/` | Gate CVE dan unit test-nya |
 | `policy/exceptions/exceptions.yaml` | Daftar pengecualian yang diaudit |
-| `k8s/` | Manifest yang lulus policy |
+| `k8s/` | Manifest sumber. Deployment memakai digest contoh dan policy menolaknya sampai promosi mengganti image |
 | `fixtures/` | PyYAML rentan dan Deployment berbahaya |
 | `scripts/install-tools.sh` | Unduh rilis dan cek sha256 |
 | `scripts/scan-repo.sh` | Jalur yang sama dengan job statis |

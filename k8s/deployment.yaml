@@ -22,8 +22,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          # Digest contoh agar policy format lolos sebelum promosi pertama.
-          # Job publish mengganti baris ini di repo GitOps dengan digest yang benar-benar di-scan.
+          # Bukan image rilis. Policy menolak digest contoh ini.
+          # Promosi menyalin file lalu mengganti baris image dengan digest yang sudah di-scan.
           image: ghcr.io/example/secure-pipeline-demo@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
           ports:
             - name: http

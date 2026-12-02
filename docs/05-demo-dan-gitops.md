@@ -41,10 +41,12 @@ Jangan menghapus fixture supaya job utama hijau. Job utama sudah hijau selagi fi
 
 Repo GitOps, dalam layout ini `GitOpsFlow`, adalah satu-satunya yang dibaca Argo CD. SecurePipeline tidak `kubectl apply`.
 
+`k8s/deployment.yaml` di repo ini memakai digest contoh. Policy menolak file itu apa adanya. Yang lulus adalah salinan yang baris `image`-nya sudah diganti.
+
 Setelah push ke branch default dan secret terpasang, `scripts/promote-gitops.sh`:
 
 - menolak nama repo, image, digest, atau SHA yang bentuknya tidak sesuai
-- menyalin `k8s/*.yaml` ke `apps/secure-pipeline/` hanya bila berkas itu belum ada
+- menulis ulang `k8s/*.yaml` ke `apps/secure-pipeline/` pada setiap promosi, termasuk securityContext yang sebelumnya sudah ada di repo GitOps
 - mengganti setiap baris `image:` dengan `ghcr.io/<owner>/secure-pipeline-demo@sha256:…`
 - menulis `release.txt` yang memuat digest dan SHA sumber
 - membuka pull request

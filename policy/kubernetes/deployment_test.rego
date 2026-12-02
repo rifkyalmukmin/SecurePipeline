@@ -6,7 +6,7 @@ import data.main
 
 good_container := {
 	"name": "app",
-	"image": "ghcr.io/example/secure-pipeline-demo@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+	"image": "ghcr.io/acme/secure-pipeline-demo@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 	"securityContext": {
 		"privileged": false,
 		"allowPrivilegeEscalation": false,
@@ -88,6 +88,16 @@ test_denies_privileged if {
 test_denies_latest_tag if {
 	bad := json.patch(good_container, [{"op": "replace", "path": "/image", "value": "ghcr.io/example/secure-pipeline-demo:latest"}])
 	denies(with_container(bad), "latest")
+}
+
+test_denies_example_registry if {
+	bad := json.patch(good_container, [{"op": "replace", "path": "/image", "value": "ghcr.io/example/secure-pipeline-demo@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}])
+	denies(with_container(bad), "digest contoh")
+}
+
+test_denies_repeated_placeholder_digest if {
+	bad := json.patch(good_container, [{"op": "replace", "path": "/image", "value": "ghcr.io/acme/secure-pipeline-demo@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}])
+	denies(with_container(bad), "digest contoh")
 }
 
 test_denies_unpinned_digest if {

@@ -9,7 +9,7 @@ mkdir -p reports
 
 conftest verify --policy policy/kubernetes
 conftest verify --policy policy/trivy
-conftest test k8s --policy policy/kubernetes
+scripts/check-k8s-policy.sh
 scripts/publish-image.sh --self-test
 python3 scripts/test_render_gitops.py
 

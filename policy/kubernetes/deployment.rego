@@ -96,6 +96,13 @@ deny contains msg if {
 deny contains msg if {
 	is_workload
 	some container in containers
+	example_digest(object.get(container, "image", ""))
+	msg := sprintf("container %q memakai digest contoh, itu tidak boleh di-apply", [container_name(container)])
+}
+
+deny contains msg if {
+	is_workload
+	some container in containers
 	regex.match(`(?i):latest($|@)`, object.get(container, "image", ""))
 	msg := sprintf("container %q tidak boleh memakai tag latest", [container_name(container)])
 }
@@ -193,6 +200,19 @@ container_name(container) := object.get(container, "name", "?")
 
 pinned_digest(image) if {
 	regex.match(`@sha256:[a-f0-9]{64}$`, image)
+}
+
+# ghcr.io/example dan digest berulang bukan hasil promote. Keduanya lolos regex pin.
+example_digest(image) if {
+	startswith(image, "ghcr.io/example/")
+}
+
+example_digest(image) if {
+	regex.match(`@sha256:a{64}$`, image)
+}
+
+example_digest(image) if {
+	regex.match(`@sha256:0{64}$`, image)
 }
 
 # Kubernetes memakai securityContext container bila field itu ada, dan mengabaikan nilai pod.

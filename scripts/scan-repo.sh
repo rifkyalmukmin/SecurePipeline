@@ -12,6 +12,7 @@ conftest verify --policy policy/trivy
 scripts/check-k8s-policy.sh
 scripts/publish-image.sh --self-test
 python3 scripts/test_render_gitops.py
+python3 tests/test_app.py
 
 syft dir:app --source-name secure-pipeline-demo --source-version local -o spdx-json=reports/sbom-source.spdx.json
 

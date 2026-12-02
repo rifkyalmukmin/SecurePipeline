@@ -46,14 +46,14 @@ Urutan yang dijaga: build, scan, SBOM, policy, baru deploy. Policy membaca hasil
 
 | Alat | Peran | Alasan |
 | --- | --- | --- |
-| Trivy 0.76.2 | CVE image dan filesystem, secret, misconfig Dockerfile/Kubernetes | Satu biner, output JSON, cukup untuk sinyal |
-| Syft 1.57.2 | SBOM SPDX dan CycloneDX dari image | Memisahkan inventaris dari pemindai CVE |
-| Grype 0.122.1 | CVE dari SBOM yang sudah dibuat | Opini kedua tanpa menjadi gate kedua |
-| Conftest 0.71.1 | Policy Rego untuk manifest dan laporan Trivy | Aturan organisasi bisa di-review seperti kode |
-| Cosign 3.1.5 | Tanda tangan keyless dan attestation SPDX | Verifikasi di cluster tanpa menyimpan private key |
+| Trivy | CVE image dan filesystem, secret, misconfig Dockerfile/Kubernetes | Satu biner, output JSON, cukup untuk sinyal |
+| Syft | SBOM SPDX dan CycloneDX dari image | Memisahkan inventaris dari pemindai CVE |
+| Grype | CVE dari SBOM yang sudah dibuat | Opini kedua tanpa menjadi gate kedua |
+| Conftest | Policy Rego untuk manifest dan laporan Trivy | Aturan organisasi bisa di-review seperti kode |
+| Cosign | Tanda tangan keyless dan attestation SPDX | Verifikasi di cluster tanpa menyimpan private key |
 | GitHub Actions | Orkestrasi, artifact, OIDC | Free tier untuk repo publik; runner self-hosted opsional |
 
-Detail ada di [docs/03-tools-dan-maturitas.md](docs/03-tools-dan-maturitas.md).
+Versi biner hanya ada di [versions.env](versions.env). Workflow dan `scripts/install-tools.sh` membaca berkas itu. Detail ada di [docs/03-tools-dan-maturitas.md](docs/03-tools-dan-maturitas.md).
 
 ## Cara menjalankan
 
@@ -119,10 +119,12 @@ Kontrak dan latihan demo ada di [docs/05-demo-dan-gitops.md](docs/05-demo-dan-gi
 | `policy/exceptions/exceptions.yaml` | Daftar pengecualian yang diaudit |
 | `k8s/` | Manifest sumber. Deployment memakai digest contoh dan policy menolaknya sampai promosi mengganti image |
 | `fixtures/` | PyYAML rentan dan Deployment berbahaya |
+| `versions.env` | Satu-satunya pin versi Conftest, Syft, Grype, Trivy, dan Cosign |
 | `scripts/install-tools.sh` | Unduh rilis dan cek sha256 |
 | `scripts/scan-repo.sh` | Jalur yang sama dengan job statis |
 | `scripts/scan-image.sh` | Jalur yang sama dengan job image |
 | `app/` | Proses yang di-scan |
+| `tests/test_app.py` | `GET /healthz` dan path yang tidak dikenal |
 
 ## Dokumentasi
 

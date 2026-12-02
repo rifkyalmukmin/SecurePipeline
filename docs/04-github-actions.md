@@ -6,7 +6,7 @@ Workflow sumber ada di `.github/workflows/ci.yml`. Skrip di `scripts/` adalah im
 
 `static` dan `image` berjalan paralel. `publish` menunggu keduanya dan hanya pada `push` ke `main` atau `master`. `notify` berjalan bila salah satu job gagal dan secret `SLACK_WEBHOOK_URL` terisi. Tanpa secret itu, langkah Slack keluar 0 setelah menulis bahwa notifikasi dilewati.
 
-Cache `actions/cache` menyimpan `~/.cache/trivy` dan, pada job image, `~/.cache/grype`. Kunci cache memuat versi biner. Database tetap diperbarui oleh tool-nya; cache hanya menyingkat unduhan pertama di runner yang sama.
+Cache `actions/cache` menyimpan `~/.cache/trivy` dan, pada job image, `~/.cache/grype`. Kunci cache memuat versi dari `versions.env`. Database tetap diperbarui oleh tool-nya; cache hanya menyingkat unduhan pertama di runner yang sama.
 
 Build memakai Buildx dengan `outputs: type=docker,dest=reports/image.tar`, `provenance: false`, dan `sbom: false`. SBOM dibuat Syft dengan sengaja, bukan sebagai sampingan BuildKit, supaya format dan perintahnya terlihat.
 

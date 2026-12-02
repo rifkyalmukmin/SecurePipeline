@@ -17,11 +17,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Read tool versions
+        id: versions
+        run: |
+          set -a
+          source versions.env
+          set +a
+          : "${TRIVY_VERSION:?}"
+          echo "trivy=${TRIVY_VERSION}" >> "${GITHUB_OUTPUT}"
+
       - name: Cache Trivy database
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.cache/trivy
-          key: trivy-db-${{ runner.os }}-${{ runner.arch }}-0.76.2
+          key: trivy-db-${{ runner.os }}-${{ runner.arch }}-${{ steps.versions.outputs.trivy }}
 
       - name: Install pinned tools
         run: scripts/install-tools.sh conftest trivy

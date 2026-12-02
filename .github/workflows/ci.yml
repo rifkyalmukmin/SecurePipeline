@@ -24,11 +24,30 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Read tool versions
+        id: versions
+        run: |
+          set -a
+          source versions.env
+          set +a
+          : "${TRIVY_VERSION:?}"
+          : "${GRYPE_VERSION:?}"
+          : "${SYFT_VERSION:?}"
+          : "${CONFTEST_VERSION:?}"
+          : "${COSIGN_VERSION:?}"
+          {
+            echo "trivy=${TRIVY_VERSION}"
+            echo "grype=${GRYPE_VERSION}"
+            echo "syft=${SYFT_VERSION}"
+            echo "conftest=${CONFTEST_VERSION}"
+            echo "cosign=${COSIGN_VERSION}"
+          } >> "${GITHUB_OUTPUT}"
+
       - name: Cache Trivy database
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.cache/trivy
-          key: trivy-db-${{ runner.os }}-${{ runner.arch }}-0.76.2
+          key: trivy-db-${{ runner.os }}-${{ runner.arch }}-${{ steps.versions.outputs.trivy }}
 
       - name: Install pinned tools
         run: scripts/install-tools.sh conftest syft trivy
@@ -62,13 +81,32 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Read tool versions
+        id: versions
+        run: |
+          set -a
+          source versions.env
+          set +a
+          : "${TRIVY_VERSION:?}"
+          : "${GRYPE_VERSION:?}"
+          : "${SYFT_VERSION:?}"
+          : "${CONFTEST_VERSION:?}"
+          : "${COSIGN_VERSION:?}"
+          {
+            echo "trivy=${TRIVY_VERSION}"
+            echo "grype=${GRYPE_VERSION}"
+            echo "syft=${SYFT_VERSION}"
+            echo "conftest=${CONFTEST_VERSION}"
+            echo "cosign=${COSIGN_VERSION}"
+          } >> "${GITHUB_OUTPUT}"
+
       - name: Cache vulnerability databases
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
             ~/.cache/trivy
             ~/.cache/grype
-          key: vuln-db-${{ runner.os }}-${{ runner.arch }}-trivy0.76.2-grype0.122.1
+          key: vuln-db-${{ runner.os }}-${{ runner.arch }}-trivy${{ steps.versions.outputs.trivy }}-grype${{ steps.versions.outputs.grype }}
 
       - name: Install pinned tools
         run: scripts/install-tools.sh conftest syft grype trivy
@@ -156,10 +194,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Read tool versions
+        id: versions
+        run: |
+          set -a
+          source versions.env
+          set +a
+          : "${COSIGN_VERSION:?}"
+          echo "cosign=${COSIGN_VERSION}" >> "${GITHUB_OUTPUT}"
+
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: v3.1.5
+          cosign-release: v${{ steps.versions.outputs.cosign }}
 
       - name: Push, sign, and attest the SBOM
         id: push

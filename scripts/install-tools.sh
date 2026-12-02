@@ -4,12 +4,14 @@
 # dari rilis yang sudah dikompromikan; pin versi dan tinjau bump-nya.
 set -euo pipefail
 
-CONFTEST_VERSION="0.71.1"
-SYFT_VERSION="1.57.2"
-GRYPE_VERSION="0.122.1"
-TRIVY_VERSION="0.76.2"
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck disable=SC1091
+source "${ROOT}/versions.env"
+: "${CONFTEST_VERSION:?versions.env wajib mengisi CONFTEST_VERSION}"
+: "${SYFT_VERSION:?versions.env wajib mengisi SYFT_VERSION}"
+: "${GRYPE_VERSION:?versions.env wajib mengisi GRYPE_VERSION}"
+: "${TRIVY_VERSION:?versions.env wajib mengisi TRIVY_VERSION}"
+
 DEST="${DEST:-${ROOT}/.tools}"
 mkdir -p "${DEST}"
 

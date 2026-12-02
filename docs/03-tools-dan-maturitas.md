@@ -1,6 +1,6 @@
 # Alat dan tahap kematangan
 
-Versi yang di-pin ada di `scripts/install-tools.sh` dan di komentar workflow. Menaikkan versi adalah perubahan yang di-review, sama seperti menaikkan dependency aplikasi.
+Versi yang di-pin ada di `versions.env`. Workflow dan `scripts/install-tools.sh` membaca berkas itu, termasuk kunci cache. Menaikkan versi adalah perubahan yang di-review, sama seperti menaikkan dependency aplikasi.
 
 ## Mengapa rangkaian ini
 

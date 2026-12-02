@@ -2,7 +2,7 @@
 
 ## Yang sudah dijalankan secara lokal
 
-Pada 25 November 2026, dari repo ini, sebelum aplikasi pindah ke image Wolfi:
+Catatan di bawah ini adalah pengukuran 25 November 2026, sebelum aplikasi pindah ke image Wolfi. Itu bukan status saat ini. Jumlah temuan yang berlaku ada di `reports/gate-summary.md` setelah `make verify` atau di artifact CI.
 
 1. `make verify` lulus. Unit test policy 7 + 9. Manifest di `k8s/` lulus 60 pemeriksaan. Trivy tidak menemukan CVE atau secret pada repo di luar fixture, dan tidak menemukan misconfig HIGH/CRITICAL pada `k8s/` serta `app/`.
 2. Fixture Kubernetes ditolak 18 aturan. Pesan `privileged` ada, jadi kontrol tidak hanya "exit non-zero" akibat Rego yang gagal dikompilasi.
@@ -13,7 +13,7 @@ Pada 25 November 2026, dari repo ini, sebelum aplikasi pindah ke image Wolfi:
 
 ## Cerita yang diceritakan ke interviewer
 
-Mulai dari image yang lulus. Tambah satu dependency yang punya CVE kritis dan versi perbaikannya. Pipeline image menjadi merah pada aturan yang sama, sementara dua CVE base tetap kuning karena belum ada perbaikan. Hapus dependency itu, atau naikkan ke versi yang sudah diperbaiki, pipeline hijau lagi. Tidak ada perubahan pada "tingkat keparahan yang kita abaikan".
+Mulai dari image yang lulus. Tambah satu dependency yang punya CVE kritis dan versi perbaikannya. Pipeline image menjadi merah pada aturan yang sama. Hapus dependency itu, atau naikkan ke versi yang sudah diperbaiki, pipeline hijau lagi. Tidak ada perubahan pada "tingkat keparahan yang kita abaikan".
 
 Untuk mengulang secara manual tanpa `make demo-image`:
 

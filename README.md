@@ -73,18 +73,16 @@ Membangun image fixture Debian dengan PyYAML 5.3.1, lalu memastikan policy **gag
 
 Di GitHub, workflow `Secure Pipeline` berjalan pada pull request dan pada push ke `main` atau `master`. Workflow `Demo image gate` hanya `workflow_dispatch`. Workflow ARM hanya `workflow_dispatch` dan hanya jika variable repository `ENABLE_SELF_HOSTED` bernilai `true`.
 
-## Base image
+## Aturan gate
 
-Aplikasi di-pin ke `cgr.dev/chainguard/python@sha256:5ead6b6baafa42750708f927b9caf2d724b8cefe436c95eec76de4deb678c429` (manifest list amd64 dan arm64, 2 Desember 2026). Tag `python:3.12-slim-bookworm` pada hari yang sama masih menunjuk digest Debian `sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64`. Trivy 0.76.2 pada digest Debian itu masih melaporkan CVE-2025-7458 dan CVE-2023-45853 tanpa versi perbaikan. Digest Wolfi yang di-pin tidak memuat temuan HIGH atau CRITICAL pada pemindaian yang sama, dan container `--read-only` menjawab `ok` pada `/healthz`.
+CRITICAL yang punya `FixedVersion` dan tidak punya pengecualian aktif menggagalkan rilis. HIGH tidak menggagalkan. CRITICAL tanpa perbaikan tetap peringatan. Grype tidak menjadi gate kedua. Pengecualian maksimal 90 hari, dengan alasan dan pemilik, di `policy/exceptions/exceptions.yaml`.
 
-Fixture PyYAML tetap Debian karena butuh `pip`. Gate menolaknya karena CVE-2020-14343 punya perbaikan di 5.4.
-
-Angka scan bukan kontrak. Kontraknya: CRITICAL yang punya `FixedVersion` dan tidak punya pengecualian aktif menggagalkan rilis. HIGH tidak menggagalkan. CRITICAL tanpa perbaikan tetap peringatan. Grype tidak menjadi gate kedua.
+Digest image ada di `app/Dockerfile`. Fixture PyYAML tetap Debian karena butuh `pip`, dan gate harus menolaknya bila CVE itu punya perbaikan. Jumlah temuan tidak ditulis di README. `make verify` dan job CI menuliskannya ke `reports/gate-summary.md`.
 
 ## Tahap kematangan
 
 1. **MVP.** `make verify` memindai filesystem dan manifest, gagal pada CRITICAL yang ada perbaikannya.
-2. **Terlihat.** Job summary dan artifact JSON/SBOM 14 hari. Tidak bergantung pada GitHub Advanced Security.
+2. **Terlihat.** Job summary dan artifact JSON, SBOM, serta `reports/gate-summary.md` selama 14 hari. Tidak bergantung pada GitHub Advanced Security.
 3. **Policy.** Conftest memiliki keputusan, lengkap dengan pengecualian yang kedaluwarsa.
 4. **SBOM image.** Syft pada tarball, SPDX untuk attest, CycloneDX sebagai salinan kedua.
 5. **Deploy gate.** Push GHCR, Cosign keyless, attestation SPDX, lalu PR digest ke repo GitOps.

@@ -66,6 +66,7 @@ jobs:
           path: |
             reports/*.json
             reports/*.spdx.json
+            reports/gate-summary.md
           retention-days: 14
           if-no-files-found: warn
 
@@ -147,6 +148,7 @@ jobs:
           path: |
             reports/*.json
             reports/*.spdx.json
+            reports/gate-summary.md
           retention-days: 14
           if-no-files-found: warn
 

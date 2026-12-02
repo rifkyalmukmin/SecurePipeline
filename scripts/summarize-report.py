@@ -115,6 +115,9 @@ def main() -> None:
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(text)
             handle.write("\n")
+    report = Path(os.environ.get("GATE_SUMMARY_PATH", "reports/gate-summary.md"))
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(text, encoding="utf-8")
     sys.stdout.write(text)
 
 

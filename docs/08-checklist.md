@@ -33,7 +33,7 @@ Peringatan Conftest untuk CRITICAL tanpa perbaikan tidak menggagalkan proses. Ya
 Itu kontrol negatif. Kembalikan `PyYAML==5.3.1`. Jangan melonggarkan `assert-blocking-cve.py`.
 
 **Health check gagal di cluster, lulus di laptop.**
-NetworkPolicy hanya membuka egress DNS. Beberapa CNI membutuhkan izin tambahan untuk probe. Image juga `readOnlyRootFilesystem`. Aplikasi ini tidak menulis berkas; `PYTHONDONTWRITEBYTECODE=1` mencegah penulisan `.pyc`. Kalau proses lain butuh menulis, tambah `emptyDir` seperti volume `/tmp` di manifest, jangan mematikan read-only.
+NetworkPolicy hanya membuka ingress dari Pod di namespace yang sama dan egress DNS. Beberapa CNI membutuhkan izin tambahan untuk probe. Image juga `readOnlyRootFilesystem`. Aplikasi ini tidak menulis berkas; `PYTHONDONTWRITEBYTECODE=1` mencegah penulisan `.pyc`. Kalau proses lain butuh menulis, tambah `emptyDir` seperti volume `/tmp` di manifest, jangan mematikan read-only.
 
 **Push GHCR ditolak.**
 Cek `packages: write`, nama owner huruf kecil, dan bahwa event-nya push ke branch default, bukan pull request. Package privat pertama kadang perlu visibilitasnya diatur di halaman package.

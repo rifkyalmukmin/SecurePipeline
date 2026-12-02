@@ -59,4 +59,4 @@ Bila repo GitOps masih kosong tanpa commit, clone gagal dengan pesan yang mengat
 
 Kyverno ada di `gitops/kyverno-clusterpolicy.yaml`. Ganti `REPLACE_OWNER`. Bila branch yang menandatangani adalah `master`, ganti `refs/heads/main`. Namespace yang dicocokkan adalah `demo`. Image di luar pola `ghcr.io/*/secure-pipeline-demo*` tidak disentuh policy ini.
 
-NetworkPolicy demo hanya mengizinkan masuk TCP 8080 dan keluar DNS. Di beberapa CNI, probe kubelet butuh pengecualian tambahan. Kalau Pod sehat di laptop tetapi tidak siap di cluster, lihat bagian itu di checklist sebelum melepas policy-nya.
+NetworkPolicy demo hanya mengizinkan masuk TCP 8080 dari Pod di namespace yang sama, dan keluar hanya DNS. Di beberapa CNI, probe kubelet butuh pengecualian tambahan. Kalau Pod sehat di laptop tetapi tidak siap di cluster, lihat bagian itu di checklist sebelum melepas policy-nya.

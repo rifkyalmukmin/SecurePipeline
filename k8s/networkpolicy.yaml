@@ -9,8 +9,12 @@ spec:
   policyTypes:
     - Ingress
     - Egress
+  # podSelector kosong berarti pod mana pun di namespace yang sama, bukan seluruh cluster.
+  # Probe kubelet biasanya tidak lewat NetworkPolicy; kalau Pod tidak siap, lihat checklist.
   ingress:
-    - ports:
+    - from:
+        - podSelector: {}
+      ports:
         - protocol: TCP
           port: 8080
   egress:

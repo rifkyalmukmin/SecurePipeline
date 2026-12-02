@@ -23,14 +23,11 @@ Pengecualian yang diterima:
 
 Unit test menutup empat penyalahgunaan: tanpa tanggal, tanggal lewat, tanggal tahun 2099, dan pengecualian yang masih berlaku. CVE yang dikecualikan tetap terlihat di JSON artifact. Yang berubah hanya keputusan gagal/lulus.
 
-CRITICAL tanpa `FixedVersion` tidak ditolak. Menolaknya berarti merah permanen sampai distributor menerbitkan versi, dan tim akan belajar mengabaikan merah. Ia tetap peringatan di log Conftest dan di tabel job summary. Untuk dua temuan image demo, alasan triase yang jujur adalah:
+CRITICAL tanpa `FixedVersion` tidak ditolak. Menolaknya berarti merah permanen sampai distributor menerbitkan versi, dan tim akan belajar mengabaikan merah. Ia tetap peringatan di log Conftest dan di tabel job summary.
 
-- CVE-2025-7458 membutuhkan kemampuan menjalankan SQL pada SQLite 3.40.1. Proses demo tidak membuka SQLite. Paketnya tetap ada di image. Perbaikan yang bersih adalah base image yang lebih kecil, bukan pengecualian diam-diam.
-- CVE-2023-45853 berada di kode MiniZip. Catatan CVE sendiri menyatakan MiniZip bukan produk zlib yang didukung. Tidak ada `FixedVersion` pada pemindaian ini.
+Pada 2 Desember 2026 aplikasi pindah dari Debian slim ke digest Wolfi karena CVE-2025-7458 dan CVE-2023-45853 tidak punya versi perbaikan. Keduanya tidak ditulis sebagai `ignore`. Image yang diterbitkan tidak memuat temuan HIGH atau CRITICAL pada Trivy 0.76.2 hari itu. Fixture Debian masih bisa memunculkan peringatan yang sama.
 
-Keduanya belum dijadikan entri `ignore`, supaya laporan tetap memperlihatkan utang.
-
-HIGH tidak menolak. Seratus temuan HIGH tanpa perbaikan pada Debian bookworm akan membuat pengecualian per CVE menjadi pekerjaan sia-sia. Naikkan batas ke HIGH hanya setelah basisnya sudah kecil, atau batasi ke HIGH yang `FixedVersion`-nya terisi. Perubahan itu satu PR pada `gate.rego` plus tes.
+HIGH tidak menolak. Menolak setiap HIGH pada base Debian yang lama akan memblokir temuan tanpa perbaikan dan mengajari tim menambah pengecualian massal. Naikkan batas hanya untuk HIGH yang `FixedVersion`-nya terisi, lewat satu perubahan `gate.rego` plus tes.
 
 Ketidaksepakatan Grype tidak "diselesaikan" dengan memilih yang lebih menakutkan. Ia dicatat. Kalau sebuah CVE hanya muncul di satu pemindai, buka kedua laporan di artifact dan putuskan apakah itu selisih versi database, pemetaan paket, atau temuan yang benar-benar baru.
 

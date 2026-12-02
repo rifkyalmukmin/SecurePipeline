@@ -1,5 +1,5 @@
-# Base image yang sama dengan aplikasi sehat, tetapi dependency-nya rentan.
-# Gate harus menolak image ini karena PyYAML 5.3.1 punya perbaikan.
+# Tetap Debian karena fixture ini harus menjalankan pip sebagai root.
+# Aplikasi sehat memakai image Wolfi. Gate harus menolak image ini karena PyYAML 5.3.1 punya perbaikan.
 FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 
 USER root

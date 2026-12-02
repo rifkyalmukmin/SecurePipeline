@@ -27,7 +27,7 @@ Namespace bawaan adalah `main`. Policy laporan ada di `package trivy`. Perintah 
 `--data policy` memetakan `policy/exceptions/exceptions.yaml` ke `data.exceptions`. Isi berkas harus punya kunci `ignore`. `--data` yang menunjuk langsung ke berkas YAML menggabungkan kunci ke akar `data`, dan policy tidak melihatnya.
 
 **Job merah karena peringatan base image.**
-Peringatan Conftest untuk CRITICAL tanpa perbaikan tidak menggagalkan proses. Yang menggagalkan adalah baris `FAIL` dan exit code non-nol. Dua peringatan zlib dan sqlite pada image demo adalah keluaran yang diharapkan.
+Peringatan Conftest untuk CRITICAL tanpa perbaikan tidak menggagalkan proses. Yang menggagalkan adalah baris `FAIL` dan exit code non-nol. Image aplikasi yang di-pin diharapkan tidak memunculkan peringatan itu. Fixture Debian masih boleh.
 
 **`make verify` gagal setelah seseorang menaikkan PyYAML fixture.**
 Itu kontrol negatif. Kembalikan `PyYAML==5.3.1`. Jangan melonggarkan `assert-blocking-cve.py`.

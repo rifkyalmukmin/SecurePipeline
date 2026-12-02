@@ -8,7 +8,7 @@ Versi yang di-pin ada di `scripts/install-tools.sh` dan di komentar workflow. Me
 
 **Syft** membuat SBOM tanpa sekaligus menjadi pemindai. Inventaris bisa disimpan, di-attest, dan dipindai ulang bulan depan dengan database CVE yang baru tanpa membangun ulang image.
 
-**Grype** membaca SBOM itu. Pada image demo tanggal 25 November 2026, Grype melaporkan CVE-2026-5450 sebagai critical `wont-fix`, sementara Trivy tidak menaruh CVE itu di HIGH atau CRITICAL. Grype juga tidak mengelompokkan CVE-2023-45853 seperti Trivy. Kalau keduanya menggagalkan build, pipeline berkedip setiap kali salah satu database berubah. Grype tetap diunduh dan laporannya diarsipkan supaya ketidaksepakatan itu kelihatan.
+**Grype** membaca SBOM itu. Pada image Debian tanggal 25 November 2026, Grype melaporkan CVE-2026-5450 sebagai critical `wont-fix`, sementara Trivy tidak menaruh CVE itu di HIGH atau CRITICAL. Grype juga tidak mengelompokkan CVE-2023-45853 seperti Trivy. Kalau keduanya menggagalkan build, pipeline berkedip setiap kali salah satu database berubah. Grype tetap diunduh dan laporannya diarsipkan supaya ketidaksepakatan itu kelihatan.
 
 **Conftest** menjalankan Rego yang sama di laptop dan di runner. `conftest verify` mengunci perilaku: pengecualian 90 hari, pengecualian tanpa `expires`, manifest `privileged`, dan laporan bersih. Perubahan policy yang menjatuhkan tes ini tidak lolos job statis.
 
@@ -38,6 +38,6 @@ Code scanning SARIF tidak dipakai. Di repo privat, unggahan SARIF ke code scanni
 
 ## Menaikkan ketatnya gate
 
-Urutan yang aman: perbaiki CRITICAL yang ada versinya, baru pertimbangkan HIGH dengan perbaikan, baru kurangi CRITICAL yang belum ada versinya dengan mengganti base image. Melompat ke "gagal pada semua HIGH" di image Debian ini akan memblokir 100 temuan tanpa versi perbaikan dan mengajari tim untuk menambah pengecualian massal.
+Urutan yang aman: perbaiki CRITICAL yang ada versinya, baru pertimbangkan HIGH dengan perbaikan, baru kurangi CRITICAL yang belum ada versinya dengan mengganti base image. Melompat ke "gagal pada semua HIGH" di base Debian yang lama akan memblokir temuan tanpa versi perbaikan dan mengajari tim untuk menambah pengecualian massal.
 
-Penggantian base image adalah kontrol yang terukur. Digest Chainguard Python `sha256:f522a16f34c8aa60f831e6476e396ef3951830a1b9059d19bc531a544d0f1579` pada tanggal yang sama tidak punya temuan HIGH atau CRITICAL di Trivy 0.76.2. Image demo tetap Debian karena endpoint-nya sudah dijalankan dengan root filesystem read-only dan mengembalikan `ok`. Pindah ke base yang lebih kecil adalah PR berikutnya, dengan digest baru dan ulang tes health.
+Aplikasi memakai `cgr.dev/chainguard/python@sha256:5ead6b6baafa42750708f927b9caf2d724b8cefe436c95eec76de4deb678c429`. Digest Debian `sha256:44cf1793…` pada 2 Desember 2026 masih memuat CVE-2025-7458 dan CVE-2023-45853 tanpa perbaikan. Endpoint Wolfi diuji dengan root filesystem read-only dan mengembalikan `ok`. Fixture rentan tetap Debian agar `pip` bisa memasang PyYAML lama.

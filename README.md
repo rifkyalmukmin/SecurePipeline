@@ -69,31 +69,17 @@ Perintah itu memasang tool ke `.tools/` (sha256 dicek), menjalankan unit test po
 make demo-image
 ```
 
-Membangun image dengan PyYAML 5.3.1 di atas base image yang sama, lalu memastikan policy **gagal**. Job CI tetap hijau karena yang diuji adalah "apakah gate menutup".
+Membangun image fixture Debian dengan PyYAML 5.3.1, lalu memastikan policy **gagal**. Job CI tetap hijau karena yang diuji adalah "apakah gate menutup".
 
 Di GitHub, workflow `Secure Pipeline` berjalan pada pull request dan pada push ke `main` atau `master`. Workflow `Demo image gate` hanya `workflow_dispatch`. Workflow ARM hanya `workflow_dispatch` dan hanya jika variable repository `ENABLE_SELF_HOSTED` bernilai `true`.
 
-## Yang terukur pada 25 November 2026
+## Base image
 
-Trivy 0.76.2, Grype 0.122.1, image `python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64` ditambah `app.py`. Angka mengikuti database CVE dan akan berubah. Aturannya tidak.
+Aplikasi di-pin ke `cgr.dev/chainguard/python@sha256:5ead6b6baafa42750708f927b9caf2d724b8cefe436c95eec76de4deb678c429` (manifest list amd64 dan arm64, 2 Desember 2026). Tag `python:3.12-slim-bookworm` pada hari yang sama masih menunjuk digest Debian `sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64`. Trivy 0.76.2 pada digest Debian itu masih melaporkan CVE-2025-7458 dan CVE-2023-45853 tanpa versi perbaikan. Digest Wolfi yang di-pin tidak memuat temuan HIGH atau CRITICAL pada pemindaian yang sama, dan container `--read-only` menjawab `ok` pada `/healthz`.
 
-| Pemeriksaan | Hasil |
-| --- | --- |
-| Trivy pada image aplikasi | 2 CRITICAL tanpa perbaikan, 100 HIGH tanpa perbaikan, 0 CRITICAL dengan perbaikan |
-| Conftest pada laporan itu | 2 peringatan, 0 penolakan, exit 0 |
-| Grype pada SBOM image yang sama | 3 kecocokan critical (2 CVE), tidak menggagalkan job |
-| SBOM SPDX image | 114 paket |
-| `GET /healthz` pada container `--read-only` | `ok` |
-| Image dengan PyYAML 5.3.1 | ditolak karena CVE-2020-14343, perbaikan di 5.4 |
-| Manifest `fixtures/vulnerable-k8s` | 18 aturan menolak, termasuk `privileged` dan `hostPath` |
-| Chainguard Python digest `f522a16f…` | 0 temuan HIGH/CRITICAL pada pemindaian yang sama |
+Fixture PyYAML tetap Debian karena butuh `pip`. Gate menolaknya karena CVE-2020-14343 punya perbaikan di 5.4.
 
-Dua CRITICAL di image Debian:
-
-- **CVE-2025-7458** pada `libsqlite3-0` 3.40.1. Integer overflow di SQLite bila penyerang bisa menjalankan SQL. Aplikasi ini tidak membuka database. Belum ada `FixedVersion` di laporan, jadi gate memberi peringatan.
-- **CVE-2023-45853** pada `zlib1g`. Overflow ada di MiniZip (`zipOpenNewFileInZip4_64`), dan catatan upstream menyatakan MiniZip bukan bagian zlib yang didukung. Tidak ada versi perbaikan di laporan. Proses Python ini tidak memanggil MiniZip.
-
-Grype pada saat yang sama menandai **CVE-2026-5450** (glibc, `wont-fix`) sebagai critical dan tidak menaruh CVE-2023-45853 di keranjang yang sama. Itulah sebabnya hanya ada satu gate.
+Angka scan bukan kontrak. Kontraknya: CRITICAL yang punya `FixedVersion` dan tidak punya pengecualian aktif menggagalkan rilis. HIGH tidak menggagalkan. CRITICAL tanpa perbaikan tetap peringatan. Grype tidak menjadi gate kedua.
 
 ## Tahap kematangan
 

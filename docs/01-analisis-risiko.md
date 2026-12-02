@@ -4,7 +4,7 @@ Pipeline ini merespons risiko yang muncul karena artefak production disusun dari
 
 ## Dependency yang tidak ditulis tim
 
-Sebuah image Python "kecil" tetap memuat pustaka C dari distribusi. Pada 25 November 2026, SBOM image demo ini berisi 114 entri paket SPDX meskipun `app.py` tidak mengimpor satu pun library pihak ketiga. Risiko CVE ada di base image, bukan di 40 baris aplikasi.
+Sebuah image Python "kecil" tetap memuat pustaka dari distribusi. Pada 25 November 2026, SBOM image Debian yang dipakai saat itu berisi 114 entri paket SPDX meskipun `app.py` tidak mengimpor satu pun library pihak ketiga. Aplikasi yang diterbitkan sekarang di-pin ke image Wolfi yang lebih kecil. Risiko CVE tetap ada di base image, bukan di aplikasi.
 
 Dependency transitif memperbesar jarak antara orang yang menambah satu baris `requirements.txt` dan kode yang akhirnya dieksekusi. PyYAML 5.3.1 di fixture adalah contoh yang sempit dan sengaja: CVE-2020-14343 punya perbaikan di 5.4, jadi pipeline punya tindakan yang jelas.
 

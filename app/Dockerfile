@@ -4,7 +4,7 @@
 # tanpa perbaikan dan CVE-2023-45853 berstatus will_not_fix. Trivy 0.76.2 pada digest
 # Wolfi ini tidak melaporkan HIGH atau CRITICAL. Image ini membawa Python 3.15,
 # cukup untuk server pustaka standar. Jangan kembali ke tag mengambang.
-FROM cgr.dev/chainguard/python@sha256:5ead6b6baafa42750708f927b9caf2d724b8cefe436c95eec76de4deb678c429
+FROM cgr.dev/chainguard/python@sha256:b91f343e7b7d70766c787f70eec6c569cbe41113381e04fe40477ed2afd86632
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
